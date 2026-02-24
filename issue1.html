@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Issue Page</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #f2f2f2;
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 20px;
+    }
+
+    table {
+      width: 95%;
+      margin: 30px auto;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      border: 1px solid black;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: #ddd;
+    }
+
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 2px;
+    }
+
+    .issue-btn {
+      background: green;
+      color: white;
+    }
+
+    .return-btn {
+      background: blue;
+      color: white;
+    }
+
+    .delete-btn {
+      background: red;
+      color: white;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<h2>Issue Page</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Book No</th>
+      <th>Serial No</th>
+      <th>Book Name</th>
+      <th>Edition</th>
+      <th>Year</th>
+      <th>Author</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="cartTable"></tbody>
+</table>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let issuedBooks = JSON.parse(localStorage.getItem("issuedBooks")) || [];
+let table = document.getElementById("cartTable");
+
+function loadCart() {
+
+  table.innerHTML = "";
+
+  cart.forEach((b, index) => {
+
+    let row = `
+      <tr>
+        <td>${b.bookNo}</td>
+        <td>${b.serialNo}</td>
+        <td>${b.bookName}</td>
+        <td>${b.edition}</td>
+        <td>${b.year}</td>
+        <td>${b.authorName}</td>
+        <td>
+          <button class="issue-btn" onclick="issueBook(${index})">Issue</button>
+          <button class="return-btn" onclick="returnBook('${b.bookNo}')">Return</button>
+          <button class="delete-btn" onclick="deleteBook(${index})">Delete</button>
+        </td>
+      </tr>
+    `;
+
+    table.innerHTML += row;
+
+  });
+
+}
+
+function deleteBook(index) {
+  cart.splice(index, 1);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  loadCart();
+}
+
+function issueBook(index) {
+
+  let studentName = prompt("Enter Student Name:");
+  if (!studentName) return;
+
+  let major = prompt("Enter Major:");
+  if (!major) return;
+
+  let regNo = prompt("Enter Register Number:");
+  if (!regNo) return;
+
+  let book = cart[index];
+
+  let issuedData = {
+    ...book,
+    studentName,
+    major,
+    regNo,
+    issueDate: new Date().toLocaleDateString()
+  };
+
+  issuedBooks.push(issuedData);
+  localStorage.setItem("issuedBooks", JSON.stringify(issuedBooks));
+
+  cart.splice(index, 1);
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  alert("✅ Book Issued Successfully!");
+
+  loadCart();
+}
+
+function returnBook(bookNo) {
+
+  let studentName = prompt("Enter Student Name:");
+  if (!studentName) return;
+
+  let major = prompt("Enter Major:");
+  if (!major) return;
+
+  let foundIndex = issuedBooks.findIndex(b =>
+    b.bookNo === bookNo &&
+    b.studentName === studentName &&
+    b.major === major
+  );
+
+  if (foundIndex === -1) {
+    alert("❌ No record found. Student did not issue this book.");
+    return;
+  }
+
+  issuedBooks.splice(foundIndex, 1);
+  localStorage.setItem("issuedBooks", JSON.stringify(issuedBooks));
+
+  alert("📚 Book Returned Successfully!");
+
+}
+
+loadCart();
+
+</script>
+<button onclick="index.html">Back</button>
+</body>
+</html>

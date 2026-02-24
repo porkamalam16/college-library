@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Issue Form</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #f2f2f2;
+    }
+
+    .form-box {
+      width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 0px 10px gray;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid black;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: black;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background: green;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="form-box">
+    <h2>📚 Book Issue Form</h2>
+
+    <label>Student Name</label>
+    <input id="studentName" placeholder="Abarna">
+    <label>Register Number</label>
+    <input id="regno" placeholder="233027101">
+    <label>Year</label>
+    <select id="year">
+      <option value="">Select Year</option>
+      <option>I</option>
+      <option>II</option>
+      <option>III</option>
+    </select>
+    <label>Major</label>
+    <input id="major" placeholder="BCA Graphic design">
+    <label>Book name:</label>
+    <input id="bookName" placeholder="Programming in java">
+    <label>Book Author</label>
+    <input id="author" placeholder="Bala gurusamy">
+    <label>Edition of book</label>
+    <input id="edition" placeholder="7th">
+    <label>Book Number</label>
+    <input id="bookNo" placeholder="10001">
+    <label>Book serial Number</label>
+    <input id="serialNo" placeholder="Bca1">
+    <label>Year Of Publishing</label>
+    <input id="pubYear" placeholder="2017">
+
+    <button onclick="issueBook()">Issue Book</button>
+    <button onclick="showReturnLogin()">Return Book</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+<script>
+
+function issueBook() {
+
+  let studentName = document.getElementById("studentName").value.trim();
+  let regno = document.getElementById("regno").value.trim();
+  let year = document.getElementById("year").value;
+  let major = document.getElementById("major").value.trim();
+  let bookName = document.getElementById("bookName").value.trim();
+  let author = document.getElementById("author").value.trim();
+  let edition = document.getElementById("edition").value.trim();
+  let bookNo = document.getElementById("bookNo").value.trim();
+  let serialNo = document.getElementById("serialNo").value.trim();
+  let pubYear = document.getElementById("pubYear").value.trim();
+
+  // ✅ Validation
+  if (
+    studentName === "" || regno === "" || year === "" ||
+    major === "" || bookName === "" || author === "" ||
+    edition === "" || bookNo === "" || serialNo === "" || pubYear === ""
+  ) {
+    alert("❌ Please fill all the details in this form.");
+    return;
+  }
+
+  let today = new Date();
+  let returnDate = calculateReturnDate(today, 10);
+
+  // Save issued data in localStorage
+  let issuedData = {
+    username: studentName,
+    password: regno,
+    book: bookName,
+    returnDate: returnDate
+  };
+
+  localStorage.setItem("issuedBook", JSON.stringify(issuedData));
+
+  document.getElementById("result").innerHTML =
+    "✅ Book Issued Successfully!<br>" +
+    "📅 Issue Date: " + formatDate(today) +
+    "<br>📅 Return Date (10 Working Days): " + formatDate(returnDate) +
+    "<br>💰 Fine: ₹5 per day after return date";
+
+}
+
+function calculateReturnDate(startDate, workingDays) {
+
+  let count = 0;
+  let date = new Date(startDate);
+
+  while (count < workingDays) {
+    date.setDate(date.getDate() + 1);
+    let day = date.getDay();
+
+    if (day !== 0 && day !== 6) {
+      count++;
+    }
+  }
+
+  return date;
+}
+
+function formatDate(date) {
+  return date.toLocaleDateString();
+}
+
+function showReturnLogin() {
+
+  let username = prompt("Enter Student Name:");
+  let password = prompt("Enter Register Number:");
+
+  let issuedData = JSON.parse(localStorage.getItem("issuedBook"));
+
+  if (!issuedData) {
+    alert("No book has been issued.");
+    return;
+  }
+
+  if (username === issuedData.username && password === issuedData.password) {
+
+    alert("📚 Issued Book: " + issuedData.book);
+
+    if (confirm("Do you want to return this book?")) {
+      localStorage.removeItem("issuedBook");
+      alert("✅ The book is returned successfully!");
+    }
+
+  } else {
+    alert("❌ Invalid Username or Register Number.");
+  }
+
+}
+
+</script>
+
+</body>
+</html>

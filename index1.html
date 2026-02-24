@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Library Books</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f2f2f2;
+    }
+
+    .navbar {
+      background: black;
+      padding: 15px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-btn {
+      background: green;
+      padding: 8px 15px;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+
+    .book-container {
+      width: 80%;
+      margin: 30px auto;
+    }
+
+    .book-card {
+      background: white;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 12px;
+      box-shadow: 0px 0px 8px gray;
+    }
+
+    button {
+      padding: 10px;
+      background: black;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+      border-radius: 6px;
+    }
+
+    button:hover {
+      background: green;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="navbar">
+    <h2>📚 Library Books</h2>
+    <a href="issue1.html" class="cart-btn">
+      🛒 Cart (<span id="cartCount">0</span>)
+    </a>
+  </div>
+  
+  <div class="book-container" id="bookList"></div>
+
+  <script>
+
+    let bookList = document.getElementById("bookList");
+    let cartCountSpan = document.getElementById("cartCount");
+
+    // Get books from admin page (localStorage)
+    let books = JSON.parse(localStorage.getItem("books")) || [];
+
+    // Get cart
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    // Update cart count on page load
+    cartCountSpan.innerText = cart.length;
+
+    if (books.length === 0) {
+      bookList.innerHTML = "<h3>No books available.</h3>";
+    } else {
+
+      books.forEach((b) => {
+
+        let div = document.createElement("div");
+        div.className = "book-card";
+
+        div.innerHTML = `
+          <h3>${b.bookName}</h3>
+          <p><b>Serial No:</b> ${b.serialNo}</p>
+          <p><b>Book No:</b> ${b.bookNo}</p>
+          <p><b>Author:</b> ${b.authorName}</p>
+          <p><b>Edition:</b> ${b.edition}</p>
+          <p><b>Year:</b> ${b.year}</p>
+          <button onclick="addToCart(${books.indexOf(b)})">Add to Cart</button>
+        `;
+
+        bookList.appendChild(div);
+      });
+
+    }
+
+    function addToCart(index) {
+
+      let selectedBook = books[index];
+
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+      // Prevent duplicate books
+      let alreadyAdded = cart.some(b => b.bookNo === selectedBook.bookNo);
+
+      if (alreadyAdded) {
+        alert("⚠️ Book already in cart!");
+        return;
+      }
+
+      cart.push(selectedBook);
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+
+      cartCountSpan.innerText = cart.length;
+
+      alert("✅ Book Added to Cart!");
+    }
+
+  </script>
+
+</body>
+</html>
